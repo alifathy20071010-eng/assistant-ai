@@ -1,0 +1,8 @@
+audit.log
+dist/
+build/
+__pycache__/
+*.spec
+*.pyc
+config.json
+*.log
