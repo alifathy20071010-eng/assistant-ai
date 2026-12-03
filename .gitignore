@@ -1,8 +1,6 @@
-audit.log
+__pycache__/
+*.pyc
 dist/
 build/
-__pycache__/
+*.exe
 *.spec
-*.pyc
-config.json
-*.log

@@ -112,10 +112,68 @@ class Relay:
         self.url = url.rstrip("/")
         self.key = anon_key.strip()
         self.timeout = timeout
+        # Supabase Auth session (multi-user). Set directly or via sign_in(); on_token persists refreshes.
+        self.access_token = ""
+        self.refresh_token = ""
+        self.token_exp = 0.0
+        self.uid = ""
+        self.on_token = None       # callback(access_token, refresh_token, token_exp, uid)
 
-    def _req(self, method, path, body=None, extra=None):
+    # ---------- Supabase Auth ----------
+    def _auth(self, path: str, body: dict) -> dict:
+        req = urllib.request.Request(self.url + "/auth/v1/" + path, data=json.dumps(body).encode(), method="POST",
+                                     headers={"apikey": self.key, "Content-Type": "application/json", "User-Agent": "AssistantAI/1.0"})
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                return json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            msg = e.read().decode("utf-8", "replace")[:300]
+            raise RelayError(f"auth HTTP {e.code}: {msg}")
+        except Exception as e:
+            raise RelayError(str(e))
+
+    def _set_session(self, d: dict):
+        self.access_token = d.get("access_token", "")
+        self.refresh_token = d.get("refresh_token", "")
+        self.token_exp = time.time() + int(d.get("expires_in", 3600)) - 60
+        self.uid = (d.get("user") or {}).get("id", "")
+        if not self.uid:
+            raise RelayError("auth: no user id in response")
+        if self.on_token:
+            self.on_token(self.access_token, self.refresh_token, self.token_exp, self.uid)
+
+    def sign_in(self, email: str, password: str):
+        self._set_session(self._auth("token?grant_type=password", {"email": email.strip(), "password": password}))
+
+    def sign_out(self):
+        self.access_token = self.refresh_token = self.uid = ""
+        self.token_exp = 0.0
+        if self.on_token:
+            self.on_token("", "", 0.0, "")
+
+    def signed_in(self) -> bool:
+        return bool(self.access_token and self.uid)
+
+    def _ensure_token(self):
+        if self.refresh_token and time.time() >= self.token_exp:
+            self._set_session(self._auth("token?grant_type=refresh_token", {"refresh_token": self.refresh_token}))
+
+    @staticmethod
+    def _transient(err: str) -> bool:
+        e = err.lower()
+        return any(k in e for k in ("timed out", "timeout", "connection reset", "connection aborted", "eof",
+                                    "connection refused", "name or service not known", "temporary failure",
+                                    "http 500", "http 502", "http 503", "http 504"))
+
+    def _req(self, method, path, body=None, extra=None, _retried=False, _safe=False):
+        # _safe=True marks idempotent requests (reads, purges) that may be retried once on a transient failure.
+        # Sends are never retried: a retried insert could duplicate a command on the relay.
+        if self.refresh_token:
+            self._ensure_token()
         headers = {"apikey": self.key, "Content-Type": "application/json", "User-Agent": "AssistantAI/1.0"}
-        if not self.key.startswith("sb_"):   # new-style publishable keys are not JWTs: apikey header only
+        if self.access_token:
+            headers["Authorization"] = "Bearer " + self.access_token
+        elif not self.key.startswith("sb_"):   # new-style publishable keys are not JWTs: apikey header only
             headers["Authorization"] = "Bearer " + self.key
         headers.update(extra or {})
         data = json.dumps(body).encode() if body is not None else None
@@ -125,13 +183,23 @@ class Relay:
                 raw = r.read()
                 return json.loads(raw) if raw else None
         except urllib.error.HTTPError as e:
+            if e.code == 401 and self.refresh_token and not _retried:
+                self._set_session(self._auth("token?grant_type=refresh_token", {"refresh_token": self.refresh_token}))
+                return self._req(method, path, body, extra, _retried=True)
             msg = e.read().decode("utf-8", "replace")[:300]
-            raise RelayError(f"HTTP {e.code}: {msg}")
+            err = RelayError(f"HTTP {e.code}: {msg}")
         except Exception as e:
-            raise RelayError(str(e))
+            err = RelayError(str(e))
+        if _safe and not _retried and self._transient(str(err)):
+            time.sleep(1.0)
+            return self._req(method, path, body, extra, _retried=True, _safe=True)
+        raise err
 
     def send(self, channel: str, sender: str, payload: str):
-        self._req("POST", f"/rest/v1/{TABLE}", {"channel": channel, "sender": sender, "payload": payload},
+        row = {"channel": channel, "sender": sender, "payload": payload}
+        if self.uid:
+            row["owner"] = self.uid
+        self._req("POST", f"/rest/v1/{TABLE}", row,
                   {"Prefer": "return=minimal"})
 
     def fetch(self, channel: str, after_id: int = 0, not_sender: str = None, limit: int = 100, desc: bool = False):
@@ -139,11 +207,14 @@ class Relay:
              "order": "id." + ("desc" if desc else "asc"), "limit": str(limit)}
         if not_sender:
             q["sender"] = "neq." + not_sender
-        return self._req("GET", f"/rest/v1/{TABLE}?" + urllib.parse.urlencode(q)) or []
+        return self._req("GET", f"/rest/v1/{TABLE}?" + urllib.parse.urlencode(q), _safe=True) or []
 
     def purge(self):
-        self._req("POST", "/rest/v1/rpc/relay_purge", {})
+        self._req("POST", "/rest/v1/rpc/relay_purge", {}, _safe=True)
+
+    def purge_live(self):
+        self._req("POST", "/rest/v1/rpc/relay_purge_live", {}, _safe=True)
 
     def test(self) -> str:
-        self._req("GET", f"/rest/v1/{TABLE}?select=id&limit=1")
+        self._req("GET", f"/rest/v1/{TABLE}?select=id&limit=1", _safe=True)
         return "ok"

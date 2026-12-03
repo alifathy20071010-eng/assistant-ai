@@ -1,4 +1,1 @@
-cryptography>=42.0
-qrcode[pil]>=7.4
-pillow>=10.0
-pyinstaller>=6.0
+cryptography>=41.0

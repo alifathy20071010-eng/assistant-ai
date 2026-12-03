@@ -1,0 +1,1137 @@
+<!doctype html>
+<!-- Assistant.AI phone page 3.6.0 (multi-user accounts + study/projects/delivery + live screen + on-screen mouse) -->
+<html lang="ar" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a1714">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://*.supabase.co; img-src data: blob:; media-src blob:; base-uri 'none'; form-action 'none'">
+<title>Assistant.AI</title>
+<style>
+:root{--bg:#1a1714;--bg2:#211e1a;--card:#262320;--input:#1c1916;--line:#38332d;--fg:#ece6dd;--muted:#9b9285;--acc:#d97757;--acc2:#e8946f;--accd:#b85f42;--ok:#7dc98f;--warn:#e5b567;--bad:#e5645a;--info:#8fb4d8;--mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+body{padding:env(safe-area-inset-top) 14px 48px;max-width:720px;margin:0 auto;background:radial-gradient(900px 340px at 50% -80px,rgba(217,119,87,.13),transparent 70%) no-repeat,var(--bg)}
+h1{font-family:var(--mono);font-size:20px;font-weight:600;margin:20px 0 4px;letter-spacing:-.3px;direction:ltr}
+h1:before{content:"\2733  ";color:var(--acc)}h1 b{color:var(--acc)}
+h1:after{content:"\2588";color:var(--acc);margin-left:6px;animation:bl 1.1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+.card{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.card h2{font-size:14px;margin:0 0 12px;color:var(--fg);font-weight:600}
+.muted{color:var(--muted);font-size:13px}
+input,textarea,select{width:100%;background:var(--input);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:11px;font-size:15px;font-family:inherit;transition:border-color .15s,box-shadow .15s}
+textarea{min-height:88px;font-family:var(--mono);font-size:13px;direction:ltr;text-align:left}
+input:focus,textarea:focus,select:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px rgba(217,119,87,.2)}
+button{background:var(--acc);color:#1a1714;border:0;border-radius:8px;padding:11px 18px;font-size:15px;font-weight:700;cursor:pointer;margin:8px 8px 0 0;transition:background .15s,transform .05s}
+button:hover{background:var(--acc2)}button:active{transform:scale(.97)}
+button.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}button.ghost:hover{border-color:var(--acc);color:var(--acc2)}
+button.bad{background:var(--bad);color:#1a1714}button:disabled{opacity:.45}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1 1 auto}
+pre{background:#14120f;border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:8px;padding:12px;white-space:pre-wrap;word-break:break-word;font-size:12.5px;max-height:50vh;overflow:auto;margin:10px 0 0;font-family:var(--mono);direction:ltr;text-align:left;color:#e9e1d6}
+.pill{display:inline-block;padding:4px 12px;border-radius:999px;font-size:12.5px;font-weight:600;font-family:var(--mono);background:var(--input);border:1px solid var(--line)}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.badc{color:var(--bad)}.info{color:var(--info)}
+nav{display:flex;gap:4px;overflow-x:auto;margin:14px 0 4px;border-bottom:1px solid var(--line);scrollbar-width:none}
+nav button{margin:0;background:transparent;color:var(--muted);border:0;border-bottom:2px solid transparent;border-radius:0;flex:1 0 auto;padding:10px 14px}
+nav button:hover{background:transparent;color:var(--fg)}nav button.on{background:transparent;color:var(--acc);border-bottom-color:var(--acc)}
+.sas{font-family:var(--mono);font-size:42px;letter-spacing:6px;text-align:center;color:var(--acc);font-weight:700;margin:14px 0;direction:ltr}
+.hide{display:none}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:start}
+.ev{font-size:13px;padding:8px 0;border-bottom:1px solid var(--line);font-family:var(--mono);direction:ltr;text-align:left}
+.lv{position:relative;overflow:hidden;background:#000;border:1px solid var(--line);border-radius:10px;touch-action:none;user-select:none;-webkit-user-select:none;min-height:120px;margin-top:10px}
+.lv img{display:block;width:100%;transform-origin:0 0;pointer-events:none;-webkit-user-drag:none}
+.lv .ptr{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid var(--acc);border-radius:50%;pointer-events:none;opacity:0;transition:opacity .5s}
+.lv .ptr.on{opacity:1;transition:none}.lv .ptr.stay{opacity:1}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.keys button{margin:0;padding:7px 10px;font-size:13px;font-family:var(--mono)}.keys button.on{background:var(--acc);color:#1a1714;border-color:var(--acc)}
+.tools button{margin:6px 6px 0 0;padding:8px 12px;font-size:14px}.tools button.on{background:var(--acc);color:#1a1714;border-color:var(--acc)}
+#liveType{position:absolute;left:-9999px;width:10px;height:10px;opacity:0}
+details{margin-top:12px}summary{cursor:pointer;color:var(--acc2);font-size:13px}
+a{color:var(--acc2)}::selection{background:rgba(217,119,87,.35)}
+</style>
+</head>
+<body>
+<h1>Assistant<b>.AI</b></h1>
+<div id="status" class="muted"></div>
+
+<!-- lock -->
+<div id="vLock" class="card hide"><h2>🔒 اكتب الـ PIN</h2><input id="pinIn" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN"><button id="btnUnlock">فتح</button><div id="lockMsg" class="badc"></div>
+<div class="muted" style="margin-top:10px">نسيت الـ PIN؟ امسح بيانات الموقع وأعد الربط، وشيل الجهاز ده من برنامج الكمبيوتر.</div><button class="ghost" id="btnWipe">مسح الربط من الموبايل</button></div>
+
+<!-- auth (multi-user) -->
+<div id="vAuth" class="card hide"><h2>تسجيل الدخول</h2>
+<div class="muted">سجّل دخولك بحسابك عشان توصل لأجهزتك. لو أول مرة تستخدمه، اعمل حساب جديد.</div>
+<input id="authEmail" type="email" autocomplete="email" placeholder="البريد الإلكتروني">
+<input id="authPw" type="password" autocomplete="current-password" placeholder="كلمة السر" style="margin-top:8px">
+<div class="row"><button id="btnSignIn">دخول</button><button id="btnSignUp" class="ghost">حساب جديد</button></div>
+<div id="authMsg"></div></div>
+
+<!-- pair -->
+<div id="vPair" class="card hide"><h2>ربط الموبايل بالكمبيوتر</h2><button id="btnPairBack" class="ghost hide">← رجوع</button>
+<div class="muted">1) في برنامج Assistant.AI على الكمبيوتر اضغط <b>Create pairing code</b> وانسخ النص (Copy pairing text) وابعته لنفسك.<br>2) الصق النص هنا (أو امسح الـ QR لو متاح).</div>
+<textarea id="pairIn" placeholder="AAI1...." spellcheck="false" autocomplete="off"></textarea>
+<div class="row"><button id="btnPair">ربط</button><button id="btnScan" class="ghost hide">مسح QR بالكاميرا</button></div>
+<video id="vid" class="hide" playsinline muted style="width:100%;border-radius:10px;margin-top:8px"></video>
+<div id="sasBox" class="hide"><div class="muted">رقم التحقق: اضغط <b>Allow</b> على الكمبيوتر بس لو ظاهر نفس الرقم.</div><div id="sas" class="sas"></div></div>
+<div id="pairMsg"></div></div>
+
+<!-- pin setup -->
+<div id="vPin" class="card hide"><h2>حماية بـ PIN (موصى بيها)</h2><div class="muted">لو الموبايل اتسرق وهو مفتوح، الـ PIN بيمنع التحكم في الكمبيوتر. استخدم 6 أرقام أو أكتر.</div>
+<input id="pin1" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN جديد"><input id="pin2" type="password" inputmode="numeric" autocomplete="off" placeholder="كرر الـ PIN" style="margin-top:8px">
+<div class="row"><button id="btnPinSet">حفظ الـ PIN</button><button id="btnPinSkip" class="ghost">من غير PIN</button></div><div id="pinMsg" class="badc"></div></div>
+
+<!-- main -->
+<div id="vMain" class="hide">
+<div class="card"><div class="row"><span id="pill" class="pill">...</span><span id="devName" class="muted"></span></div>
+<div id="pcRow" class="hide" style="margin-top:8px"><select id="pcSel"></select></div></div>
+<nav id="nav"></nav>
+
+<div id="tRun" class="card"><h2>تشغيل أمر PowerShell</h2>
+<textarea id="cmdIn" placeholder="Get-ChildItem $HOME\Desktop" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+<div class="row"><input id="cmdTimeout" type="number" value="120" min="1" max="1800" style="max-width:110px"><span class="muted">ثانية (timeout)</span></div>
+<button id="btnRun">▶ تشغيل</button><button id="btnMic" class="ghost hide">🎤</button><button id="btnClearOut" class="ghost">مسح</button>
+<div class="muted" id="runNote"></div><pre id="runOut"></pre></div>
+
+<div id="tFiles" class="card hide"><h2>ملفات الكمبيوتر</h2>
+<div class="row"><button id="btnUp" class="ghost" disabled>⬆ أعلى</button><button id="btnRoots" class="ghost">🏠 الرئيسية</button><button id="btnBrowse" class="ghost">⟳ تحديث</button></div>
+<div id="dirPath" class="muted" style="margin:8px 0;direction:ltr;text-align:left;word-break:break-all"></div>
+<div id="dirList" style="max-height:46vh;overflow:auto"></div>
+<div id="selName" class="muted" style="margin-top:8px;word-break:break-all"></div>
+<button id="btnDl" disabled>⬇ تحميل المحدد</button>
+<div class="muted" style="margin-top:6px">دوس على مجلد يفتح. دوس على ملف يتحدد، وبعدين دوس "تحميل المحدد" (لحد 15 ميجا).</div>
+<h2 style="margin-top:16px">رفع ملف من الموبايل للكمبيوتر</h2>
+<input id="upFile" type="file"><div id="upName" class="muted"></div>
+<button id="btnUp2" disabled>⬆ رفع</button><div class="muted">بيتحفظ في Downloads\Phone على الكمبيوتر (لحد 15 ميجا).</div><div id="upNote"></div>
+<h2 style="margin-top:16px">أو اكتب المسار</h2>
+<input id="filePath" placeholder="C:\Users\...\file.pdf" spellcheck="false" autocapitalize="off" autocomplete="off">
+<button id="btnFile">⬇ تحميل</button><button id="btnShot" class="ghost">📸 لقطة شاشة</button><div class="muted" id="fileNote"></div><div id="shotBox"></div><div id="fileLinks"></div></div>
+
+<div id="tLive" class="card hide"><h2>🖥 الشاشة المباشرة</h2>
+<div class="row"><select id="liveMode"><option value="control">تحكم كامل</option><option value="view">مشاهدة فقط</option></select><select id="liveQ"><option value="auto">جودة تلقائية</option><option value="saver">توفير نت</option><option value="sharp">وضوح أعلى</option></select></div>
+<button id="btnLive">▶ ابدأ البث</button><span id="liveState" class="muted"></span>
+<div id="liveStat" class="muted" style="direction:ltr;text-align:left"></div>
+<div id="liveBox" class="lv hide"><img id="liveImg" alt="" draggable="false"><div id="livePtr" class="ptr"></div></div>
+<div id="liveMsg"></div>
+<div id="liveTools" class="tools hide">
+<button id="btnPan" class="ghost">✋ تحريك</button><button id="btnZin" class="ghost">＋</button><button id="btnZout" class="ghost">－</button><button id="btnZfit" class="ghost">⤢ ملء</button><button id="btnKb" class="ghost">⌨ كيبورد</button><button id="btnKeys" class="ghost">⌥ مفاتيح</button></div>
+<div id="liveMouse" class="tools hide">
+<button id="mLeft">🖱 شمال</button><button id="mRight" class="ghost">يمين</button><button id="mDbl" class="ghost">دبل</button><button id="mDrag" class="ghost">سحب</button><button id="mScrU" class="ghost">▲ سكرول</button><button id="mScrD" class="ghost">▼</button>
+</div>
+<div id="liveKeys" class="keys hide"></div>
+<textarea id="liveType" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+<div class="muted" id="liveHelp" style="margin-top:8px">المسي الشاشة عشان تحط المؤشر (الدايرة)، وبعدين دوس زرار من اللي تحت: شمال / يمين / دبل / سكرول. سحب: دوس «سحب»، حرّك إيدك على الشاشة، وبعدين «إفلات». أو من غير أزرار: لمسة = شمال، لمستين = دبل، ضغطة طويلة = يمين، إصبعين = سكرول وتكبير.</div>
+<h2 style="margin-top:16px">⏻ الطاقة</h2>
+<div class="tools"><button id="pwLock" class="ghost">🔒 قفل</button><button id="pwSleep" class="ghost">😴 سكون</button><button id="pwRestart" class="ghost">🔄 إعادة تشغيل</button><button id="pwShutdown" class="bad">⏻ إيقاف</button><button id="pwCancel" class="ghost">↩ إلغاء</button></div>
+<div class="muted">إعادة التشغيل والإيقاف بيستنوا 30 ثانية، وتقدر تلغي بزرار "إلغاء" أو STOP على الكمبيوتر. بعد الإيقاف الكمبيوتر مش هيرد لحد ما تشغله (Wake-on-LAN تحت).</div><div id="pwMsg"></div>
+<details><summary>Wake-on-LAN (تشغيل الكمبيوتر من بعيد)</summary>
+<div class="muted" style="margin-top:8px">1) في الـ BIOS فعّل Wake on LAN (أو Power On By PCI-E). 2) في ويندوز: Device Manager > Network adapters > الكارت > Power Management > Allow this device to wake the computer + Only allow a magic packet. وكمان Advanced > Wake on Magic Packet = Enabled. 3) قفّل Fast Startup (Control Panel > Power Options > Choose what the power buttons do). 4) الكمبيوتر لازم يكون متوصل بكابل شبكة (الواي فاي في الغالب مابيصحّيش من الإيقاف الكامل). 5) الباكت لازم يتبعت من جهاز على نفس الشبكة المحلية (راوتر فيه Wake-on-LAN أو تطبيق على موبايل متوصل بنفس الواي فاي). من برّه البيت مافيش طريقة مباشرة، محتاج جهاز تاني شغال دايما. ده الـ MAC بتاع الكمبيوتر ده:</div>
+<button id="btnMac" class="ghost">اعرض MAC</button><pre id="macOut" class="hide"></pre></details>
+</div>
+
+<div id="tEvents" class="card hide"><h2>أحداث الكمبيوتر</h2><button id="btnEv" class="ghost">تحديث</button><div id="evList"></div></div>
+
+<div id="tTasks" class="card hide"><h2>المهام المجدولة</h2>
+<button id="btnTasks" class="ghost">تحديث</button><div id="taskList"></div>
+<h2 style="margin-top:14px">مهمة جديدة</h2>
+<input id="taskName" placeholder="الاسم"><div class="row" style="margin-top:8px"><select id="taskKind"><option value="daily">كل يوم الساعة (HH:MM)</option><option value="interval">كل N دقيقة</option></select><input id="taskWhen" value="09:00"></div>
+<textarea id="taskCmd" placeholder="الأمر" style="margin-top:8px" spellcheck="false"></textarea>
+<button id="btnTaskAdd">إضافة</button><div class="muted">الكمبيوتر هيطلب موافقتك على الشاشة قبل ما المهمة تتضاف.</div><div id="taskMsg"></div></div>
+
+<div id="tStudy" class="card hide"><h2>📚 الدراسة والتسليم</h2>
+<div class="row"><button id="btnStudy">🔄 المواعيد</button><button id="btnDue">⏰ قريب (48 ساعة)</button></div>
+<div class="row"><input id="stTitle" placeholder="العنوان (مثلا Quiz 12 CSC214)"><input id="stDue" placeholder="الميعاد 2026-12-10 10:00" style="direction:ltr"></div>
+<button id="btnStAdd">➕ أضف ميعاد</button>
+<div id="stList"></div><div id="stMsg"></div>
+<h2 style="margin-top:14px">📦 فحص ملفات التسليم</h2>
+<div class="row"><input id="dlName" placeholder="اسم المشروع/الواجب"><input id="dlRules" placeholder="اسم القواعد (default)"></div>
+<button id="btnDlCheck">✅ افحص الملفات</button><div id="dlMsg"></div>
+<div class="muted">الرفع النهائي بيطلب موافقتك على شاشة الكمبيوتر دايما.</div>
+</div>
+<div id="tSites" class="card hide"><h2>مراقبة المواقع</h2>
+<div class="muted">الكمبيوتر بيفحص اللينكات دي كل فترة، ولو لقى كلام جديد بيبعتلك إشعار في "أحداث". شرط: الكمبيوتر شغال ومتصل بالنت.</div>
+<button id="btnSites" class="ghost">تحديث</button><div id="siteList"></div>
+<h2 style="margin-top:14px">موقع جديد</h2>
+<input id="siteName" placeholder="الاسم (اختياري)"><input id="siteUrl" placeholder="https://..." spellcheck="false" autocapitalize="off" style="margin-top:8px">
+<div class="row" style="margin-top:8px"><input id="siteInt" value="15" inputmode="numeric" placeholder="كل كام دقيقة (5 أو أكتر)"><input id="siteKw" placeholder="كلمة مفتاحية (اختياري)"></div>
+<select id="siteLogin" style="margin-top:8px"><option value="">من غير تسجيل دخول</option><option value="basic">Basic (اسم + باسورد)</option><option value="form">فورم تسجيل دخول</option><option value="cookie">Cookie</option></select>
+<div id="siteLoginBox" class="hide"><input id="siteUser" placeholder="اسم المستخدم" autocomplete="off" autocapitalize="off" style="margin-top:8px"><input id="sitePass" type="password" placeholder="الباسورد" autocomplete="off" style="margin-top:8px">
+<input id="siteLoginUrl" placeholder="لينك صفحة تسجيل الدخول (للفورم)" autocapitalize="off" style="margin-top:8px"><div class="row" style="margin-top:8px"><input id="siteUF" placeholder="خانة الاسم (username)"><input id="sitePF" placeholder="خانة الباسورد (password)"></div>
+<textarea id="siteCookie" placeholder="Cookie: name=value; ..." spellcheck="false" style="margin-top:8px"></textarea></div>
+<button id="btnSiteAdd">إضافة</button><div class="muted">الباسورد بيتبعت مشفّر للكمبيوتر بس، وبيتخزن هناك مشفّر، ومابيرجعش للموبايل ومابيروحش للـ relay. الكمبيوتر هيطلب موافقتك على الشاشة. المواقع اللي محتاجة JavaScript أو كابتشا مش مدعومة.</div><div id="siteMsg"></div></div>
+
+<div id="tMore" class="card hide"><h2>أخرى</h2>
+<button id="btnInfo" class="ghost">معلومات الجهاز</button><button id="btnPing" class="ghost">Ping</button>
+<button id="btnStop" class="bad">⛔ STOP طوارئ</button><pre id="moreOut"></pre>
+<div class="muted" style="margin-top:12px">الأمان: الكلام بين الموبايل والكمبيوتر متشفّر بالكامل (الـ relay مش بيشوف حاجة). كل أمر بيظهر على شاشة الكمبيوتر.</div>
+<button id="btnAddPc" class="ghost">+ إضافة كمبيوتر تاني</button><button id="btnPinChange" class="ghost">تغيير/إضافة PIN</button><button id="btnUnpair" class="bad">فصل الكمبيوتر ده</button><button id="btnSignOut" class="ghost hide">تسجيل خروج من الحساب</button>
+<div class="muted">بعد الفصل شيل الجهاز كمان من برنامج الكمبيوتر (Settings &gt; Controllers &gt; Revoke).</div></div>
+</div>
+
+<script>
+/* Assistant.AI web controller core: same protocol as assistant_ctl.py. No DOM use here. */
+const AAI = (() => {
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const subtle = globalThis.crypto.subtle;
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  function b64u(buf) {
+    const b = new Uint8Array(buf); let s = "";
+    for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+    return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function unb64u(s) {
+    s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "=";
+    const bin = atob(s), u = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return u;
+  }
+  function concat(...arrs) {
+    const n = arrs.reduce((a, x) => a + x.length, 0), out = new Uint8Array(n); let o = 0;
+    for (const x of arrs) { out.set(x, o); o += x.length; }
+    return out;
+  }
+  const hex = (u) => Array.from(new Uint8Array(u)).map((x) => x.toString(16).padStart(2, "0")).join("");
+  async function sha256(bytes) { return new Uint8Array(await subtle.digest("SHA-256", bytes)); }
+  const normCode = (c) => c.toUpperCase().split("").filter((ch) => /[A-Z0-9]/.test(ch)).join("");
+
+  async function hkdf(secret, salt, info, n) {
+    const k = await subtle.importKey("raw", secret, "HKDF", false, ["deriveBits"]);
+    return new Uint8Array(await subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt, info }, k, n * 8));
+  }
+  async function pairChannel(code) { return "p-" + hex(await sha256(enc.encode("AAI-chan" + normCode(code)))).slice(0, 32); }
+  async function pairMac(code, ctlPk) {
+    const key = await hkdf(enc.encode(normCode(code)), enc.encode("AAI-pairmac"), enc.encode("v1"), 32);
+    const k = await subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    return new Uint8Array(await subtle.sign("HMAC", k, ctlPk));
+  }
+  async function deriveSession(shared, code) {
+    const salt = await sha256(enc.encode("AAI-salt" + normCode(code)));
+    const okm = await hkdf(shared, salt, enc.encode("AssistantAI-v1"), 80);
+    return { k_c2p: b64u(okm.slice(0, 32)), k_p2c: b64u(okm.slice(32, 64)), sid: "s-" + hex(okm.slice(64, 80)) };
+  }
+  async function sas(pcPk, ctlPk) {
+    const h = await sha256(concat(enc.encode("AAI-sas"), pcPk, ctlPk));
+    const n = new DataView(h.buffer).getUint32(0) % 1000000, s = String(n).padStart(6, "0");
+    return s.slice(0, 3) + " " + s.slice(3);
+  }
+  async function fingerprint(pk) {
+    const h = hex(await sha256(pk)).slice(0, 16);
+    return h.match(/.{4}/g).join(":");
+  }
+  // ---- pure-JS X25519 (TweetNaCl-style, public domain algorithm), used only when WebCrypto lacks X25519 (Chrome < 133) ----
+  const gf = (init) => { const r = new Float64Array(16); if (init) for (let i = 0; i < init.length; i++) r[i] = init[i]; return r; };
+  const _121665 = gf([0xdb41, 1]);
+  function car25519(o) { let c = 1; for (let i = 0; i < 16; i++) { const v = o[i] + c + 65535; c = Math.floor(v / 65536); o[i] = v - c * 65536; } o[0] += c - 1 + 37 * (c - 1); }
+  function sel25519(p, q, b) { const c = ~(b - 1); for (let i = 0; i < 16; i++) { const t = c & (p[i] ^ q[i]); p[i] ^= t; q[i] ^= t; } }
+  function pack25519(o, n) {
+    const m = gf(), t = gf(); for (let i = 0; i < 16; i++) t[i] = n[i];
+    car25519(t); car25519(t); car25519(t);
+    for (let j = 0; j < 2; j++) {
+      m[0] = t[0] - 0xffed;
+      for (let i = 1; i < 15; i++) { m[i] = t[i] - 0xffff - ((m[i - 1] >> 16) & 1); m[i - 1] &= 0xffff; }
+      m[15] = t[15] - 0x7fff - ((m[14] >> 16) & 1);
+      const b = (m[15] >> 16) & 1; m[14] &= 0xffff; sel25519(t, m, 1 - b);
+    }
+    for (let i = 0; i < 16; i++) { o[2 * i] = t[i] & 0xff; o[2 * i + 1] = t[i] >> 8; }
+  }
+  function unpack25519(o, n) { for (let i = 0; i < 16; i++) o[i] = n[2 * i] + (n[2 * i + 1] << 8); o[15] &= 0x7fff; }
+  const fA = (o, a, b) => { for (let i = 0; i < 16; i++) o[i] = a[i] + b[i]; };
+  const fZ = (o, a, b) => { for (let i = 0; i < 16; i++) o[i] = a[i] - b[i]; };
+  function fM(o, a, b) {
+    const t = new Float64Array(31);
+    for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) t[i + j] += a[i] * b[j];
+    for (let i = 0; i < 15; i++) t[i] += 38 * t[i + 16];
+    for (let i = 0; i < 16; i++) o[i] = t[i];
+    car25519(o); car25519(o);
+  }
+  const fS = (o, a) => fM(o, a, a);
+  function inv25519(o, i) { const c = gf(); for (let a = 0; a < 16; a++) c[a] = i[a]; for (let a = 253; a >= 0; a--) { fS(c, c); if (a !== 2 && a !== 4) fM(c, c, i); } for (let a = 0; a < 16; a++) o[a] = c[a]; }
+  function x25519(n, p) {           // n: 32-byte scalar, p: 32-byte u-coordinate -> 32 bytes
+    const z = new Uint8Array(32), x = new Float64Array(80), q = new Uint8Array(32);
+    const a = gf(), b = gf(), c = gf(), d = gf(), e = gf(), f = gf();
+    for (let i = 0; i < 31; i++) z[i] = n[i];
+    z[31] = (n[31] & 127) | 64; z[0] &= 248;
+    unpack25519(x, p);
+    for (let i = 0; i < 16; i++) { b[i] = x[i]; d[i] = a[i] = c[i] = 0; }
+    a[0] = d[0] = 1;
+    for (let i = 254; i >= 0; --i) {
+      const r = (z[i >>> 3] >>> (i & 7)) & 1;
+      sel25519(a, b, r); sel25519(c, d, r);
+      fA(e, a, c); fZ(a, a, c); fA(c, b, d); fZ(b, b, d); fS(d, e); fS(f, a); fM(a, c, a); fM(c, b, e);
+      fA(e, a, c); fZ(a, a, c); fS(b, a); fZ(c, d, f); fM(a, c, _121665); fA(a, a, d); fM(c, c, a); fM(a, d, f); fM(d, b, x); fS(b, e);
+      sel25519(a, b, r); sel25519(c, d, r);
+    }
+    for (let i = 0; i < 16; i++) { x[i + 16] = a[i]; x[i + 32] = c[i]; x[i + 48] = b[i]; x[i + 64] = d[i]; }
+    const x32 = x.subarray(32), x16 = x.subarray(16);
+    inv25519(x32, x32); fM(x16, x16, x32); pack25519(q, x16);
+    return q;
+  }
+  const BASE9 = (() => { const u = new Uint8Array(32); u[0] = 9; return u; })();
+  let hasNativeX25519 = null;
+  async function checkNative() {
+    if (globalThis.AAI_FORCE_JS) return false;      // test switch
+    if (hasNativeX25519 === null) {
+      try { await subtle.generateKey({ name: "X25519" }, true, ["deriveBits"]); hasNativeX25519 = true; } catch (e) { hasNativeX25519 = false; }
+    }
+    return hasNativeX25519;
+  }
+  async function genKeypair() {
+    if (await checkNative()) {
+      const kp = await subtle.generateKey({ name: "X25519" }, true, ["deriveBits"]);
+      return { priv: kp.privateKey, pub: new Uint8Array(await subtle.exportKey("raw", kp.publicKey)) };
+    }
+    const priv = globalThis.crypto.getRandomValues(new Uint8Array(32));
+    return { priv, pub: x25519(priv, BASE9) };
+  }
+  async function dh(priv, pcPk) {
+    if (priv instanceof Uint8Array) {
+      const out = x25519(priv, pcPk);
+      if (!out.some((v) => v)) throw new Error("bad peer key");
+      return out;
+    }
+    const pub = await subtle.importKey("raw", pcPk, { name: "X25519" }, true, []);
+    return new Uint8Array(await subtle.deriveBits({ name: "X25519", public: pub }, priv, 256));
+  }
+  const keyCache = new Map();
+  async function aesKey(b64) {
+    if (!keyCache.has(b64)) keyCache.set(b64, await subtle.importKey("raw", unb64u(b64), "AES-GCM", false, ["encrypt", "decrypt"]));
+    return keyCache.get(b64);
+  }
+  async function seal(keyB64, obj, aad) {
+    const iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await subtle.encrypt({ name: "AES-GCM", iv, additionalData: enc.encode(aad) }, await aesKey(keyB64), enc.encode(JSON.stringify(obj))));
+    return b64u(concat(iv, ct));
+  }
+  async function unseal(keyB64, blob, aad) {
+    const raw = unb64u(blob);
+    const pt = await subtle.decrypt({ name: "AES-GCM", iv: raw.slice(0, 12), additionalData: enc.encode(aad) }, await aesKey(keyB64), raw.slice(12));
+    return JSON.parse(dec.decode(pt));
+  }
+
+  function parsePairing(s) {
+    s = s.replace(/\s+/g, "");
+    if (!s.startsWith("AAI1.")) throw new Error("ده مش كود pairing صحيح (لازم يبدأ بـ AAI1.)");
+    const d = JSON.parse(dec.decode(unb64u(s.slice(5))));
+    for (const k of ["u", "k", "c", "p"]) if (!d[k]) throw new Error("كود pairing ناقص");
+    d.pk_bytes = unb64u(d.p);
+    return d;
+  }
+
+  // ----- Supabase Auth (multi-user). When SUPA_URL is not configured the page stays in legacy single-user mode. -----
+  const SUPA_URL = (window.AA_SUPA && window.AA_SUPA.url) || "https://uoagppjmyqjmdjehdjcc.supabase.co";
+  const SUPA_KEY = (window.AA_SUPA && window.AA_SUPA.key) || "sb_publishable_32R612ovgKLy-EG3RItVpw_GHRf9RLn";
+  const authOn = SUPA_URL.startsWith("http");
+  let auth = null;
+  try { auth = JSON.parse(localStorage.getItem("aa_auth_v1") || "null"); } catch { auth = null; }
+  function saveAuth() { if (auth) localStorage.setItem("aa_auth_v1", JSON.stringify(auth)); else localStorage.removeItem("aa_auth_v1"); }
+  async function authReq(path, body) {
+    const r = await fetch(SUPA_URL + "/auth/v1/" + path, { method: "POST", headers: { apikey: SUPA_KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const t = await r.text(); let d = null; try { d = t ? JSON.parse(t) : null; } catch { /* ignore */ }
+    if (!r.ok) throw new Error((d && (d.error_description || d.msg || d.message)) || ("HTTP " + r.status));
+    return d;
+  }
+  function setSession(d) {
+    if (!d || !d.access_token) return false;
+    auth = { access_token: d.access_token, refresh_token: d.refresh_token, exp: Date.now() + (d.expires_in || 3600) * 1000 - 60000,
+             uid: (d.user && d.user.id) || "", email: (d.user && d.user.email) || "" };
+    saveAuth(); return !!auth.uid;
+  }
+  async function authEnsure() {
+    if (!authOn) return true;
+    if (auth && Date.now() < auth.exp) return true;
+    if (auth && auth.refresh_token) {
+      try { return setSession(await authReq("token?grant_type=refresh_token", { refresh_token: auth.refresh_token })); }
+      catch { auth = null; saveAuth(); return false; }
+    }
+    return false;
+  }
+  async function getAuth() { if (!authOn) return null; return (await authEnsure()) ? { token: auth.access_token, uid: auth.uid } : null; }
+
+  class Relay {
+    constructor(url, key) { this.url = url.replace(/\/+$/, ""); this.key = key.trim(); this.getAuth = null; }
+    async req(method, path, body, extra) {
+      const a = this.getAuth ? await this.getAuth() : null;
+      const headers = Object.assign({ apikey: this.key, "Content-Type": "application/json" }, extra || {});
+      if (a) headers.Authorization = "Bearer " + a.token;
+      else if (!this.key.startsWith("sb_")) headers.Authorization = "Bearer " + this.key;
+      const r = await fetch(this.url + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+      if (!r.ok) throw new Error("Relay HTTP " + r.status + ": " + (await r.text()).slice(0, 200));
+      const t = await r.text();
+      return t ? JSON.parse(t) : null;
+    }
+    async send(channel, sender, payload) {
+      const a = this.getAuth ? await this.getAuth() : null;
+      const row = { channel, sender, payload }; if (a && a.uid) row.owner = a.uid;
+      return this.req("POST", "/rest/v1/relay_messages", row, { Prefer: "return=minimal" });
+    }
+    async fetchRows(channel, afterId = 0, notSender = null, limit = 100, desc = false) {
+      const q = new URLSearchParams({ channel: "eq." + channel, id: "gt." + afterId, select: "id,sender,payload,created_at",
+        order: "id." + (desc ? "desc" : "asc"), limit: String(limit) });
+      if (notSender) q.set("sender", "neq." + notSender);
+      return (await this.req("GET", "/rest/v1/relay_messages?" + q.toString())) || [];
+    }
+  }
+
+  async function pair(pairingText, name, { onSas, timeoutMs = 300000, poll = 2000 } = {}) {
+    const p = parsePairing(pairingText), relay = new Relay(p.u, p.k); relay.getAuth = getAuth;
+    const kp = await genKeypair(), ch = await pairChannel(p.c);
+    const r0 = await relay.fetchRows(ch, 0, null, 1, true); let last = r0.length ? r0[0].id : 0;
+    await relay.send(ch, "c", JSON.stringify({ t: "pair_req", pk: b64u(kp.pub), mac: b64u(await pairMac(p.c, kp.pub)), name }));
+    if (onSas) onSas(await sas(p.pk_bytes, kp.pub), p.d || "PC");
+    const end = Date.now() + timeoutMs;
+    while (Date.now() < end) {
+      for (const r of await relay.fetchRows(ch, last, "c")) {
+        last = Math.max(last, r.id);
+        let m; try { m = JSON.parse(r.payload); } catch { continue; }
+        if (m.t === "pair_denied") throw new Error("صاحب الجهاز رفض الربط (Denied).");
+        if (m.t === "pair_ok") {
+          const sess = await deriveSession(await dh(kp.priv, p.pk_bytes), p.c);
+          let ok; try { ok = await unseal(sess.k_p2c, m.enc, sess.sid + "p"); } catch { throw new Error("رد الربط فشل التحقق. اتلغى."); }
+          return Object.assign(sess, { url: p.u, key: p.k, pc_pk: b64u(p.pk_bytes), device: ok.device, name: p.d || ok.device,
+            fp: await fingerprint(p.pk_bytes), last_seq: 0, event_id: 0, paired_at: new Date().toISOString() });
+        }
+      }
+      await sleep(poll);
+    }
+    throw new Error("انتهى الوقت وصاحب الجهاز مضغطش Allow.");
+  }
+
+  const rid = () => hex(globalThis.crypto.getRandomValues(new Uint8Array(6)));
+
+  class Controller {
+    constructor(dev, onSave) { this.d = dev; this.onSave = onSave || (() => {}); this.relay = new Relay(dev.url, dev.key); this.relay.getAuth = getAuth; this.poll = 1000; }
+    async send(obj, chan = "") {
+      const d = this.d, seq = Math.max(Date.now(), (d.last_seq || 0) + 1);
+      d.last_seq = seq; this.onSave(d);
+      const body = Object.assign({}, obj, { seq, ts: Date.now() / 1000 });
+      await this.relay.send(d.sid + chan, "c", await seal(d.k_c2p, body, d.sid + "c"));
+    }
+    async rows(chan, after, limit = 100, desc = false) {
+      const out = [];
+      for (const r of await this.relay.fetchRows(this.d.sid + chan, after, "c", limit, desc)) {
+        try { out.push({ id: r.id, m: await unseal(this.d.k_p2c, r.payload, this.d.sid + "p") }); } catch { /* not ours / tampered */ }
+      }
+      return out;
+    }
+    async latest(chan) { const r = await this.relay.fetchRows(this.d.sid + chan, 0, "c", 1, true); return r.length ? r[0].id : 0; }
+    // send a request and wait for a reply with the same id whose type is in `types`
+    async request(obj, types, timeoutMs) {
+      const id = rid(), start = Math.max(0, (await this.latest("")) - 50);
+      await this.send(Object.assign({ id }, obj));
+      let last = start; const end = Date.now() + timeoutMs;
+      while (Date.now() < end) {
+        for (const { id: rowId, m } of await this.rows("", last)) {
+          last = Math.max(last, rowId);
+          if (m.id === id && types.includes(m.type)) return m;
+        }
+        await sleep(this.poll);
+      }
+      return null;
+    }
+    async run(cmd, { timeout = 120, cwd = null } = {}) {
+      return this.request({ type: "run", cmd, timeout, cwd }, ["result"], (timeout + 20) * 1000);
+    }
+    // phone -> PC upload: put_meta, wait put_ready, send chunks, wait put_done
+    async put(name, bytes, { onProgress, timeoutMs = 300000 } = {}) {
+      const CH = 150000, n = Math.max(1, Math.ceil(bytes.length / CH)), sha = hex(await sha256(bytes));
+      const ready = await this.request({ type: "put_meta", name, size: bytes.length, sha256: sha, chunks: n, cs: CH }, ["put_ready", "put_error"], timeoutMs);
+      if (!ready) throw new Error("No reply (PC offline, paused, or waiting for the user to approve).");
+      if (ready.type === "put_error") throw new Error(ready.error || "refused");
+      const id = ready.id; let last = Math.max(0, (await this.latest("")) - 1);
+      for (let i = 0; i < n; i++) {
+        let b = ""; const part = bytes.subarray(i * CH, (i + 1) * CH);
+        for (let j = 0; j < part.length; j += 0x8000) b += String.fromCharCode.apply(null, part.subarray(j, j + 0x8000));
+        await this.send({ type: "put_chunk", id, i, d: btoa(b) });
+        if (onProgress) onProgress(i + 1, n);
+      }
+      const end = Date.now() + timeoutMs;
+      while (Date.now() < end) {
+        for (const { id: rowId, m } of await this.rows("", last)) {
+          last = Math.max(last, rowId);
+          if (m.id !== id) continue;
+          if (m.type === "put_error") throw new Error(m.error || "error");
+          if (m.type === "put_done") return m;
+        }
+        await sleep(this.poll);
+      }
+      throw new Error("Timed out waiting for the PC to confirm.");
+    }
+    listdir(path) { return this.request({ type: "listdir", path: path || "" }, ["dirlist"], 60000); }
+    info() { return this.request({ type: "info" }, ["info"], 30000); }
+    ping() { return this.request({ type: "ping" }, ["pong"], 30000); }
+    stop() { return this.request({ type: "stop" }, ["stopped"], 30000); }
+    liveStart(o = {}) { return this.request({ type: "live_start", mode: o.mode || "view", stream: o.stream !== false, quality: o.quality || "auto" }, ["live_ready", "live_error"], o.timeoutMs || 180000); }
+    liveStop() { return this.request({ type: "live_stop" }, ["live_stopped"], 15000); }
+    livePing() { return this.send({ type: "live_ping" }); }
+    liveStat(ms) { return this.send({ type: "live_stat", ms: Math.round(ms) }); }
+    liveCfg(quality) { return this.send({ type: "live_cfg", quality }); }
+    sendOps(ops) { return this.send({ type: "input", ops }); }
+    agent(plan, ms = 180000) { return this.request(Array.isArray(plan) ? { type: "agent", plan } : { type: "agent", catalog: true }, ["agent_reply"], ms); }
+    power(op, confirm = false) { return this.request({ type: "power", op, confirm }, ["power_reply"], 180000); }
+    // newest messages on the live channel (frames, live_end, input_error): ascending, at most 6, only ids after `after`
+    async liveRows(after) { return (await this.rows("v", after, 6, true)).sort((a, b) => a.id - b.id); }
+    async liveLatest() { return this.latest("v"); }
+    site(op, extra = {}, timeoutMs = 120000) { return this.request(Object.assign({ type: "site_" + op }, extra), ["site_reply"], timeoutMs); }
+    task(op, extra = {}, timeoutMs = 120000) { return this.request(Object.assign({ type: "task_" + op }, extra), ["task_reply"], timeoutMs); }
+    async presence() {
+      for (const { m } of await this.rows("h", 0, 5, true)) {
+        if (m.type === "heartbeat") return { ageSec: Math.round(Date.now() / 1000 - m.ts), paused: !!m.paused };
+      }
+      return null;
+    }
+    async events(advance = true) {
+      const out = []; let cur = this.d.event_id || 0;
+      for (;;) {
+        const rows = await this.rows("e", cur, 50); if (!rows.length) break;
+        for (const { id, m } of rows) { cur = Math.max(cur, id); if (m.type === "event") out.push({ event: m.event, time: m.ts, host: m.host, data: m.data }); }
+      }
+      if (advance) { this.d.event_id = cur; this.onSave(this.d); }
+      return out;
+    }
+    async getfile(path, opts = {}) { return this.getBlob({ type: "getfile", path }, opts); }
+    async screenshot(opts = {}) { return this.getBlob({ type: "screenshot" }, opts); }
+    async getBlob(req, { timeoutMs = 300000, onProgress } = {}) {
+      const id = rid(); let fcur = await this.latest("f"); let last = Math.max(0, (await this.latest("")) - 50);
+      await this.send(Object.assign({ id }, req));
+      const end = Date.now() + timeoutMs; let meta = null;
+      while (Date.now() < end && !meta) {
+        for (const { id: rowId, m } of await this.rows("", last)) {
+          last = Math.max(last, rowId);
+          if (m.id !== id) continue;
+          if (m.type === "file_error") throw new Error(m.error || "error");
+          if (m.type === "file_meta") meta = m;
+        }
+        if (!meta) await sleep(this.poll);
+      }
+      if (!meta) throw new Error("No reply (PC offline, paused, or waiting for the user to approve).");
+      const got = new Map();
+      while (Date.now() < end && got.size < meta.chunks) {
+        for (const { id: rowId, m } of await this.rows("f", fcur, 8)) {
+          fcur = Math.max(fcur, rowId);
+          if (m.id === id && m.type === "file_chunk") got.set(m.i, unb64u(m.d.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")));
+        }
+        if (onProgress) onProgress(got.size, meta.chunks, meta);
+        if (got.size < meta.chunks) {
+          for (const { m } of await this.rows("", last)) if (m.id === id && m.type === "file_error") throw new Error("PC aborted: " + m.error);
+          await sleep(this.poll);
+        }
+      }
+      if (got.size < meta.chunks) throw new Error("Timed out: got " + got.size + "/" + meta.chunks + " chunks.");
+      const parts = []; for (let i = 0; i < meta.chunks; i++) parts.push(got.get(i));
+      const data = concat(...parts);
+      if (data.length !== meta.size || hex(await sha256(data)) !== meta.sha256) throw new Error("Checksum mismatch: file corrupted. Not saved.");
+      return { name: meta.name, size: meta.size, bytes: data };
+    }
+  }
+
+  const AUTH = { on: () => authOn, ensure: authEnsure, req: authReq, set: setSession, hook: getAuth,
+    clear() { auth = null; saveAuth(); }, email: () => (auth && auth.email) || "" };
+  return { x25519, genKeypair, dh, pair, Controller, Relay, parsePairing, b64u, unb64u, sleep, seal, unseal, AUTH };
+})();
+
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const KEY = "aai_web_v1";
+  let dirLoaded = false, store = { pcs: [], cur: 0 }, dev = null, ctl = null, adding = false, timersOn = false, pinKey = null, pinSalt = null, busy = false, evLog = [];
+  const subtle = crypto.subtle, te = new TextEncoder(), td = new TextDecoder();
+  const show = (...ids) => { for (const v of ["vAuth", "vLock", "vPair", "vPin", "vMain"]) $(v).classList.toggle("hide", !ids.includes(v)); };
+  const setMsg = (el, text, cls) => { el.textContent = text; el.className = cls || ""; };
+  const need = () => { if (!ctl) throw new Error("غير مربوط"); };
+
+  // ---------- storage (optionally PIN-encrypted) ----------
+  async function pinDerive(pin, salt) {
+    const base = await subtle.importKey("raw", te.encode(pin), "PBKDF2", false, ["deriveKey"]);
+    return subtle.deriveKey({ name: "PBKDF2", salt, iterations: 250000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  }
+  let saveTimer = null;
+  function persist() { clearTimeout(saveTimer); saveTimer = setTimeout(doSave, 150); }
+  async function doSave() {
+    if (!store.pcs.length) return;
+    store.pcs[store.cur] = dev || store.pcs[store.cur];
+    if (pinKey) {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = new Uint8Array(await subtle.encrypt({ name: "AES-GCM", iv }, pinKey, te.encode(JSON.stringify(store))));
+      localStorage.setItem(KEY, JSON.stringify({ enc: true, salt: AAI.b64u(pinSalt), iv: AAI.b64u(iv), ct: AAI.b64u(ct) }));
+    } else localStorage.setItem(KEY, JSON.stringify({ enc: false, data: store }));
+  }
+  const norm = (x) => (x && x.pcs ? x : { pcs: [x], cur: 0 });   // old single-PC storage -> list
+  const stored = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
+
+  function startMain() {
+    ctl = new AAI.Controller(dev, persist); ctl.poll = 1500;
+    $("devName").textContent = "  " + (dev.name || dev.device || "PC");
+    dirLoaded = false; $("dirList").textContent = ""; renderPcs(); show("vMain"); tab("Run"); refreshPresence(); evLog = [];
+    if (!timersOn) {
+      timersOn = true; setInterval(refreshPresence, 10000);
+      setInterval(() => { if (!$("tEvents").classList.contains("hide") && !document.hidden) loadEvents(); }, 8000);
+    }
+  }
+  // ---------- several PCs ----------
+  function pcLabel(p, i) { return (p.device || p.name || "PC") + (store.pcs.filter((x) => (x.device || x.name) === (p.device || p.name)).length > 1 ? " #" + (i + 1) : ""); }
+  function renderPcs() {
+    const sel = $("pcSel"); sel.textContent = "";
+    store.pcs.forEach((p, i) => { const o = document.createElement("option"); o.value = i; o.textContent = pcLabel(p, i); sel.appendChild(o); });
+    sel.value = store.cur; $("pcRow").classList.toggle("hide", store.pcs.length < 2);
+  }
+  $("pcSel").onchange = () => { store.cur = parseInt($("pcSel").value) || 0; dev = store.pcs[store.cur]; persist(); startMain(); };
+  $("btnAddPc").onclick = () => { adding = true; $("btnPairBack").classList.remove("hide"); $("pairMsg").textContent = ""; $("sasBox").classList.add("hide"); show("vPair"); };
+  $("btnPairBack").onclick = () => { adding = false; $("btnPairBack").classList.add("hide"); show("vMain"); };
+
+  async function refreshPresence() {
+    if (!ctl || document.hidden) return;
+    const pill = $("pill");
+    try {
+      const p = await ctl.presence();
+      if (!p) { pill.textContent = "● لا إشارة (الكمبيوتر مقفول؟)"; pill.className = "pill warn"; }
+      else if (p.ageSec > 60) { pill.textContent = `● offline (آخر إشارة من ${Math.round(p.ageSec / 60)} د)`; pill.className = "pill warn"; }
+      else if (p.paused) { pill.textContent = "● Online (متوقف Pause)"; pill.className = "pill warn"; }
+      else { pill.textContent = "● Online"; pill.className = "pill ok"; }
+    } catch (e) { pill.textContent = "● خطأ في الاتصال"; pill.className = "pill badc"; }
+  }
+
+  // ---------- tabs ----------
+  const TABS = [["Run", "tRun", "أوامر"], ["Files", "tFiles", "ملفات"], ["Live", "tLive", "شاشة"], ["Events", "tEvents", "أحداث"], ["Tasks", "tTasks", "مهام"], ["Study", "tStudy", "دراسة"], ["Sites", "tSites", "مواقع"], ["More", "tMore", "أخرى"]];
+  const nav = $("nav");
+  for (const [k, id, label] of TABS) { const b = document.createElement("button"); b.textContent = label; b.dataset.k = k; b.onclick = () => tab(k); nav.appendChild(b); }
+  function tab(k) {
+    for (const [kk, id] of TABS) { $(id).classList.toggle("hide", kk !== k); }
+    for (const b of nav.children) b.classList.toggle("on", b.dataset.k === k);
+    if (k !== "Live" && typeof liveOn !== "undefined" && liveOn) stopLive("خرجت من تبويب الشاشة");
+    if (k === "Study" && ctl) guard($("btnStudy"), loadStudy); if (k === "Events") loadEvents(); if (k === "Tasks") loadTasks(); if (k === "Sites") guard($("btnSites"), loadSites);
+    if (k === "Files" && !dirLoaded && ctl) { dirLoaded = true; guard($("btnRoots"), () => browse("")); }
+  }
+  async function guard(btn, fn) {
+    if (busy) return; busy = true; btn.disabled = true;
+    try { await fn(); } catch (e) { alert(e.message || String(e)); } finally { busy = false; btn.disabled = false; }
+  }
+
+  // ---------- run ----------
+  $("btnRun").onclick = () => guard($("btnRun"), async () => {
+    need(); const cmd = $("cmdIn").value.trim(); if (!cmd) return;
+    const t = Math.max(1, Math.min(1800, parseInt($("cmdTimeout").value) || 120));
+    setMsg($("runNote"), "بيتبعت للكمبيوتر... (لو Ask مفعّل لازم توافق على الشاشة)", "muted");
+    const r = await ctl.run(cmd, { timeout: t });
+    if (!r) { setMsg($("runNote"), "مفيش رد: الكمبيوتر offline أو Paused أو مستني موافقتك، أو ساعة الموبايل غلط.", "warn"); return; }
+    setMsg($("runNote"), `status=${r.status} exit=${r.exit} ${r.duration ?? "?"}s`, r.exit === 0 ? "ok" : "warn");
+    $("runOut").textContent = (r.stdout || "") + (r.stderr ? "\n[stderr]\n" + r.stderr : "");
+  });
+  $("btnClearOut").onclick = () => { $("runOut").textContent = ""; setMsg($("runNote"), ""); };
+
+  // ---------- files ----------
+  let curDir = "", parentDir = null, selPath = null;
+  const fmtSize = (n) => n < 1024 ? n + " B" : n < 1048576 ? (n / 1024).toFixed(1) + " KB" : (n / 1048576).toFixed(1) + " MB";
+  async function browse(path) {
+    need(); setMsg($("fileNote"), "بيفتح المجلد...", "muted");
+    const r = await ctl.listdir(path);
+    if (!r) { setMsg($("fileNote"), "مفيش رد: الكمبيوتر offline أو Paused أو مستني موافقتك.", "warn"); return; }
+    if (r.error) { setMsg($("fileNote"), r.error, "warn"); return; }
+    curDir = r.path || ""; parentDir = r.parent; selPath = null; $("btnDl").disabled = true; $("selName").textContent = "";
+    $("dirPath").textContent = curDir || "(الدرايفات والمجلدات الرئيسية)";
+    $("btnUp").disabled = !curDir;
+    const box = $("dirList"); box.textContent = "";
+    for (const e of r.entries) {
+      const row = document.createElement("div"); row.className = "ev"; row.style.cssText = "cursor:pointer;padding:10px 4px;display:flex;justify-content:space-between;gap:8px";
+      const nm = document.createElement("span"); nm.textContent = (e.dir ? "📁 " : "📄 ") + e.name; nm.style.cssText = "word-break:break-all";
+      const sz = document.createElement("span"); sz.className = "muted"; sz.textContent = e.dir ? "" : fmtSize(e.size);
+      row.appendChild(nm); row.appendChild(sz);
+      row.onclick = () => {
+        if (e.dir) { guard(row, () => browse(e.p)); return; }
+        selPath = e.p; for (const x of box.children) x.style.background = ""; row.style.background = "rgba(217,119,87,.18)";
+        $("selName").textContent = "المحدد: " + e.name + " (" + fmtSize(e.size) + ")"; $("btnDl").disabled = false;
+      };
+      box.appendChild(row);
+    }
+    if (!r.entries.length) box.textContent = "(فاضي)";
+    setMsg($("fileNote"), r.truncated ? `معروض ${r.entries.length} من ${r.total}` : "", "muted");
+  }
+  $("btnDl").onclick = () => guard($("btnDl"), async () => { if (selPath) await download(selPath); });
+  $("upFile").onchange = () => { const f = $("upFile").files[0]; $("btnUp2").disabled = !f; $("upName").textContent = f ? `${f.name} (${fmtSize(f.size)})` : ""; };
+  $("btnUp2").onclick = () => guard($("btnUp2"), async () => {
+    const f = $("upFile").files[0]; if (!f) return; need();
+    if (f.size > 15 * 1048576) throw new Error("الملف أكبر من 15 ميجا.");
+    setMsg($("upNote"), "بيطلب من الكمبيوتر... (لو Ask مفعّل أو الملف برنامج/سكريبت لازم توافق على الشاشة)", "muted");
+    const bytes = new Uint8Array(await f.arrayBuffer());
+    const r = await ctl.put(f.name, bytes, { onProgress: (n, tot) => setMsg($("upNote"), `رفع ${n}/${tot}`, "muted") });
+    setMsg($("upNote"), "اترفع ✅ في الكمبيوتر: " + r.path, "ok"); $("upFile").value = ""; $("upName").textContent = ""; $("btnUp2").disabled = true;
+  });
+  $("btnUp").onclick = () => guard($("btnUp"), () => browse(parentDir || ""));
+  $("btnRoots").onclick = () => guard($("btnRoots"), () => browse(""));
+  $("btnBrowse").onclick = () => guard($("btnBrowse"), () => browse(curDir));
+  async function download(p) {
+    setMsg($("fileNote"), "بيطلب الملف...", "muted");
+    const f = await ctl.getfile(p, { onProgress: (n, tot) => setMsg($("fileNote"), `استلام ${n}/${tot}`, "muted") });
+    const url = URL.createObjectURL(new Blob([f.bytes]));
+    const a = document.createElement("a"); a.href = url; a.download = f.name; a.textContent = `⬇ ${f.name} (${f.size} bytes)`; a.style.cssText = "display:block;color:#e8946f;margin-top:8px";
+    $("fileLinks").prepend(a); setMsg($("fileNote"), "اتحمل وتم التحقق من الـ checksum ✅", "ok"); a.click();
+  }
+  $("btnFile").onclick = () => guard($("btnFile"), async () => { need(); const p = $("filePath").value.trim(); if (p) await download(p); });
+
+  // ---------- screenshot ----------
+  async function takeShot() {
+    need(); setMsg($("fileNote"), "بيطلب لقطة شاشة...", "muted");
+    const f = await ctl.screenshot({ onProgress: (n, tot) => setMsg($("fileNote"), `استلام ${n}/${tot}`, "muted") });
+    const url = URL.createObjectURL(new Blob([f.bytes], { type: "image/jpeg" }));
+    const box = $("shotBox"); box.textContent = "";
+    const img = document.createElement("img"); img.src = url; img.style.cssText = "width:100%;border-radius:8px;border:1px solid var(--line);margin-top:10px";
+    const a = document.createElement("a"); a.href = url; a.download = f.name; a.textContent = `⬇ ${f.name} (${f.size} bytes)`; a.style.cssText = "display:block;margin-top:6px";
+    box.appendChild(img); box.appendChild(a); setMsg($("fileNote"), "اللقطة وصلت ✅", "ok");
+  }
+  $("btnShot").onclick = () => guard($("btnShot"), takeShot);
+
+  // ---------- voice (dictation into the command box; never auto-runs) ----------
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR) {
+    $("btnMic").classList.remove("hide");
+    $("btnMic").onclick = () => {
+      const r = new SR(); r.lang = "ar-EG"; r.interimResults = false; r.maxAlternatives = 1;
+      setMsg($("runNote"), "🎤 اتكلم...", "muted"); $("btnMic").disabled = true;
+      r.onresult = (e) => {
+        const t = e.results[0][0].transcript.trim(); $("cmdIn").value = (($("cmdIn").value ? $("cmdIn").value + "\n" : "") + t);
+        if (/لقطة شاشة|سكرين|screenshot/i.test(t)) { tab("Files"); guard($("btnShot"), takeShot); }
+        else setMsg($("runNote"), "اتكتب في الخانة. راجعه وبعدين دوس تشغيل.", "ok");
+      };
+      r.onerror = (e) => setMsg($("runNote"), "الصوت مش شغال: " + e.error, "warn");
+      r.onend = () => { $("btnMic").disabled = false; };
+      try { r.start(); } catch (e) { setMsg($("runNote"), e.message, "warn"); $("btnMic").disabled = false; }
+    };
+  }
+
+  // ---------- events ----------
+  async function loadEvents() {
+    if (!ctl) return;
+    try {
+      const evs = await ctl.events(true); evLog = evs.concat(evLog).slice(0, 60);
+      const box = $("evList"); box.textContent = "";
+      for (const e of evLog) { const d = document.createElement("div"); d.className = "ev"; d.textContent = new Date(e.time * 1000).toLocaleTimeString() + "  " + (e.event === "site_changed" ? "🔔 " + e.data.name + ": جديد: " + e.data.added.join(" | ").slice(0, 300) + (e.data.more ? " (+" + e.data.more + ")" : "") + "  " + e.data.url : e.event === "site_error" ? "⚠ " + e.data.name + ": " + e.data.error : e.event + (e.data && Object.keys(e.data).length ? "  " + JSON.stringify(e.data).slice(0, 160) : "")); box.appendChild(d); }
+      if (!evLog.length) box.textContent = "(مفيش أحداث جديدة)";
+    } catch (e) { $("evList").textContent = e.message; }
+  }
+  $("btnEv").onclick = loadEvents;
+
+  // ---------- tasks ----------
+  async function loadTasks() {
+    if (!ctl) return; const box = $("taskList"); setMsg($("taskMsg"), "");
+    const r = await ctl.task("list", {}, 30000); box.textContent = "";
+    if (!r || !r.ok) { box.textContent = r ? r.msg : "مفيش رد"; return; }
+    if (!r.tasks.length) box.textContent = "(مفيش مهام)";
+    for (const t of r.tasks) {
+      const row = document.createElement("div"); row.className = "ev";
+      row.textContent = `${t.name}  |  ${t.kind === "daily" ? "يومي " + t.time : "كل " + t.minutes + " د"}  |  ${t.enabled ? "شغال" : "متوقف"}  |  آخر نتيجة: ${t.last_status}`;
+      for (const [label, op] of [["▶", "run"], [t.enabled ? "⏸" : "⏯", t.enabled ? "disable" : "enable"], ["🗑", "remove"]]) {
+        const b = document.createElement("button"); b.className = "ghost"; b.textContent = label; b.style.padding = "4px 10px";
+        b.onclick = () => guard(b, async () => { const x = await ctl.task(op, { task_id: t.id }); setMsg($("taskMsg"), x ? x.msg : "مفيش رد", x && x.ok ? "ok" : "warn"); loadTasks(); });
+        row.appendChild(b);
+      }
+      box.appendChild(row);
+    }
+  }
+  $("btnTasks").onclick = () => guard($("btnTasks"), loadTasks);
+  $("btnTaskAdd").onclick = () => guard($("btnTaskAdd"), async () => {
+    need(); const kind = $("taskKind").value, w = $("taskWhen").value.trim();
+    setMsg($("taskMsg"), "مستني موافقتك على شاشة الكمبيوتر...", "muted");
+    const r = await ctl.task("add", { name: $("taskName").value, cmd: $("taskCmd").value, kind, time: kind === "daily" ? w : null, minutes: kind === "interval" ? parseInt(w) : null }, 180000);
+    setMsg($("taskMsg"), r ? r.msg : "مفيش رد", r && r.ok ? "ok" : "warn"); loadTasks();
+  });
+
+  // ---------- sites ----------
+  async function loadSites() {
+    if (!ctl) return; const box = $("siteList"); setMsg($("siteMsg"), "");
+    const r = await ctl.site("list", {}, 30000); box.textContent = "";
+    if (!r || !r.ok) { box.textContent = r ? r.msg : "مفيش رد"; return; }
+    if (!r.sites.length) box.textContent = "(مفيش مواقع)";
+    for (const t of r.sites) {
+      const row = document.createElement("div"); row.className = "ev";
+      const when = t.last_check ? new Date(t.last_check * 1000).toLocaleTimeString() : "لسه";
+      row.textContent = `${t.name}  |  كل ${t.interval} د  |  ${t.enabled ? (t.status === "error" ? "⚠ " + t.error : "شغال") : "متوقف"}  |  ${t.has_login ? "🔒 بتسجيل دخول" : "مفتوح"}  |  آخر فحص: ${when}  |  ${t.url}`;
+      for (const [label, op] of [["⟳", "check"], [t.enabled ? "⏸" : "⏯", t.enabled ? "disable" : "enable"], ["🗑", "remove"]]) {
+        const b = document.createElement("button"); b.className = "ghost"; b.textContent = label; b.style.padding = "4px 10px";
+        b.onclick = () => guard(b, async () => { const x = await ctl.site(op, { site_id: t.id }); setMsg($("siteMsg"), x ? (x.msg + (x.result && x.result.error ? ": " + x.result.error : "")) : "مفيش رد", x && x.ok ? "ok" : "warn"); loadSites(); });
+        row.appendChild(b);
+      }
+      box.appendChild(row);
+    }
+  }
+  $("btnSites").onclick = () => guard($("btnSites"), loadSites);
+  $("siteLogin").onchange = () => {
+    const k = $("siteLogin").value; $("siteLoginBox").classList.toggle("hide", !k);
+    for (const id of ["siteUser", "sitePass"]) $(id).classList.toggle("hide", k === "cookie");
+    for (const id of ["siteLoginUrl", "siteUF", "sitePF"]) $(id).parentElement === $("siteLoginBox") ? $(id).classList.toggle("hide", k !== "form") : $(id).parentElement.classList.toggle("hide", k !== "form");
+    $("siteCookie").classList.toggle("hide", k !== "cookie");
+  };
+  $("btnSiteAdd").onclick = () => guard($("btnSiteAdd"), async () => {
+    need(); const k = $("siteLogin").value; let login = null;
+    if (k) {
+      login = { kind: k };
+      if (k === "cookie") login.cookie = $("siteCookie").value.trim();
+      else { login.user = $("siteUser").value; login.password = $("sitePass").value; if (k === "form") { login.login_url = $("siteLoginUrl").value.trim() || $("siteUrl").value.trim(); if ($("siteUF").value.trim()) login.user_field = $("siteUF").value.trim(); if ($("sitePF").value.trim()) login.pass_field = $("sitePF").value.trim(); } }
+    }
+    setMsg($("siteMsg"), "مستني موافقتك على شاشة الكمبيوتر...", "muted");
+    const r = await ctl.site("add", { name: $("siteName").value, url: $("siteUrl").value.trim(), interval: parseInt($("siteInt").value) || 15, keyword: $("siteKw").value, login }, 180000);
+    setMsg($("siteMsg"), r ? r.msg : "مفيش رد", r && r.ok ? "ok" : "warn");
+    if (r && r.ok) { $("sitePass").value = ""; $("siteCookie").value = ""; }
+    loadSites();
+  });
+
+    // ---------- live screen ----------
+  let liveOn = false, liveCtl = false, liveLast = 0, liveTimer = null, livePingT = null, liveFrames = 0, liveBytes = 0, liveNote = "";
+  let liveStart = 0, liveTierW = 0, liveKb = 0, fpsCount = 0, fpsT = 0, fps = 0, liveBusy = false, panMode = false, sticky = new Set();
+  let view = { s: 1, tx: 0, ty: 0 }, opsQ = [], opsTimer = null, sendChain = Promise.resolve(), lastUrl = null;
+  let curPos = { nx: 0.5, ny: 0.5 }, dragHold = false;
+  const LV = $("liveBox"), LI = $("liveImg"), LP = $("livePtr");
+  const fmtMB = (b) => (b / 1048576).toFixed(1) + " MB";
+
+  function applyView() {
+    const w = LV.clientWidth, h = LV.clientHeight;
+    view.s = Math.min(6, Math.max(1, view.s));
+    view.tx = Math.min(0, Math.max(w - w * view.s, view.tx)); view.ty = Math.min(0, Math.max(h - h * view.s, view.ty));
+    LI.style.transform = `translate(${view.tx}px,${view.ty}px) scale(${view.s})`;
+  }
+  const zoomAt = (cx, cy, f) => { const ns = Math.min(6, Math.max(1, view.s * f)), r = ns / view.s; view.tx = cx - (cx - view.tx) * r; view.ty = cy - (cy - view.ty) * r; view.s = ns; applyView(); };
+  $("btnZin").onclick = () => zoomAt(LV.clientWidth / 2, LV.clientHeight / 2, 1.5);
+  $("btnZout").onclick = () => zoomAt(LV.clientWidth / 2, LV.clientHeight / 2, 1 / 1.5);
+  $("btnZfit").onclick = () => { view = { s: 1, tx: 0, ty: 0 }; applyView(); };
+  $("btnPan").onclick = () => { panMode = !panMode; $("btnPan").classList.toggle("on", panMode); $("btnPan").style.background = panMode ? "var(--acc)" : ""; $("btnPan").style.color = panMode ? "#1a1714" : ""; };
+
+  function liveStatus() {
+    const sec = liveOn ? Math.round((Date.now() - liveStart) / 1000) : 0;
+    $("liveStat").textContent = liveOn ? `${fps.toFixed(1)} fps · ${liveTierW}px · ${liveKb} KB/frame · data ${fmtMB(liveBytes)} · ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}` + (liveNote ? " · " + liveNote : "") : "";
+  }
+
+  // ----- sending input (batched, in order) -----
+  function qop(o, now) {
+    if (!liveOn || !liveCtl) return;
+    if (o.k === "move" && opsQ.length && opsQ[opsQ.length - 1].k === "move") opsQ[opsQ.length - 1] = o; else opsQ.push(o);
+    if (now) flushOps(); else if (!opsTimer) opsTimer = setTimeout(flushOps, 110);
+  }
+  function flushOps() {
+    clearTimeout(opsTimer); opsTimer = null;
+    if (!opsQ.length) return; const batch = opsQ.splice(0, 50);
+    sendChain = sendChain.then(() => ctl.sendOps(batch)).catch((e) => setMsg($("liveMsg"), "ما اتبعتش: " + (e.message || e), "warn"));
+    if (opsQ.length) flushOps();
+  }
+  function npos(ev) {
+    const r = LI.getBoundingClientRect();
+    return { nx: Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)), ny: Math.min(1, Math.max(0, (ev.clientY - r.top) / r.height)) };
+  }
+  function flash(ev) {
+    const r = LV.getBoundingClientRect(); LP.style.left = ev.clientX - r.left + "px"; LP.style.top = ev.clientY - r.top + "px";
+    LP.classList.add("on"); setTimeout(() => LP.classList.remove("on"), 60);
+    curPos = npos(ev); if (liveCtl) LP.classList.add("stay");
+  }
+
+  // ----- gestures (pointer events: touch + mouse) -----
+  const P = new Map(); let lastTap = null, tapTimer = null, g = null;
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  LV.addEventListener("contextmenu", (e) => e.preventDefault());
+  LV.addEventListener("pointerdown", (e) => {
+    if (!liveOn) return; LV.setPointerCapture(e.pointerId);
+    P.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t0: Date.now(), moved: false, ev: e, btn: e.button });
+    if (P.size === 1) {
+      g = { type: "one", dragging: false, long: false, consumed: false };
+      if (e.pointerType === "mouse" && e.button === 2) { g.consumed = true; qop(Object.assign({ k: "click", b: "right" }, npos(e)), true); flash(e); }
+      else g.lt = setTimeout(() => {
+        const p = P.get(e.pointerId); if (!p || p.moved || P.size !== 1 || g.consumed) return;
+        g.long = g.consumed = true; if (liveCtl) { qop(Object.assign({ k: "click", b: "right" }, npos(p.ev)), true); flash(p.ev); if (navigator.vibrate) navigator.vibrate(30); }
+      }, 550);
+    } else if (P.size === 2) {
+      clearTimeout(g && g.lt); if (g && g.dragging) { const [a] = [...P.values()]; qop(Object.assign({ k: "move" }, npos(a.ev)), false); qop({ k: "up", b: "left" }, true); }
+      const [a, b] = [...P.values()]; g = { type: "two", d0: dist(a, b), sx: (a.x + b.x) / 2, sy: (a.y + b.y) / 2, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, mode: null, accum: 0, scrollAcc: 0, scrollAccX: 0 };
+    }
+  });
+  LV.addEventListener("pointermove", (e) => {
+    const p = P.get(e.pointerId); if (!p || !g) return;
+    p.x = e.clientX; p.y = e.clientY; p.ev = e;
+    if (g.type === "one") {
+      if (!p.moved && Math.hypot(p.x - p.sx, p.y - p.sy) > 10) { p.moved = true; clearTimeout(g.lt); }
+      if (!p.moved || g.consumed && !g.dragging) return;
+      if (panMode || !liveCtl) { view.tx += p.x - (p.lx ?? p.sx); view.ty += p.y - (p.ly ?? p.sy); p.lx = p.x; p.ly = p.y; applyView(); return; }
+      if (dragHold) { qop(Object.assign({ k: "move" }, npos(e)), false); flash(e); return; }
+      if (!g.dragging) { g.dragging = true; qop(Object.assign({ k: "move" }, npos({ clientX: p.sx, clientY: p.sy })), false); qop({ k: "down", b: e.pointerType === "mouse" && p.btn === 2 ? "right" : "left" }, true); }
+      qop(Object.assign({ k: "move" }, npos(e)), false); flash(e);
+    } else if (g.type === "two" && P.size === 2) {
+      const [a, b] = [...P.values()], d = dist(a, b), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      const scale = d / (g.d0 || 1);
+      if (!g.mode && (Math.abs(scale - 1) > 0.12 || Math.hypot(mx - g.sx, my - g.sy) > 14)) g.mode = Math.abs(scale - 1) > 0.12 && Math.abs(scale - 1) * 120 > Math.hypot(mx - g.sx, my - g.sy) ? "pinch" : "scroll";
+      if (g.mode === "pinch") { const r = LV.getBoundingClientRect(); zoomAt(mx - r.left, my - r.top, d / (g.dLast || g.d0)); view.tx += mx - g.mx; view.ty += my - g.my; applyView(); g.dLast = d; }
+      else if (g.mode === "scroll" && liveCtl) {
+        g.scrollAcc += my - g.my; g.scrollAccX += mx - g.mx;
+        if (Math.abs(g.scrollAcc) >= 8 || Math.abs(g.scrollAccX) >= 8) {
+          qop({ k: "move", ...npos({ clientX: mx, clientY: my }) }, false);
+          qop({ k: "scroll", dy: Math.round(-g.scrollAcc * 4), dx: Math.round(-g.scrollAccX * 4) }, true); g.scrollAcc = 0; g.scrollAccX = 0;
+        }
+      }
+      g.mx = mx; g.my = my; if (g.mode !== "pinch") g.dLast = d;
+    }
+  });
+  const endPtr = (e) => {
+    const p = P.get(e.pointerId); if (!p) return; P.delete(e.pointerId);
+    if (!g) return;
+    if (g.type === "one" && P.size === 0) {
+      clearTimeout(g.lt);
+      if (g.dragging) { qop(Object.assign({ k: "move" }, npos(e)), false); qop({ k: "up", b: "left" }, true); }
+      else if (!p.moved && !g.consumed && e.type === "pointerup") tapAt(e);
+      g = null;
+    } else if (g.type === "two" && P.size === 0) g = null;
+  };
+  LV.addEventListener("pointerup", endPtr); LV.addEventListener("pointercancel", endPtr);
+  function tapAt(e) {
+    if (!liveCtl) { mouseHint(); return; }
+    if (dragHold) { setMsg($("liveMsg"), "زرار الماوس مضغوط (سحب): حرّك إيدك على الشاشة أو دوس «إفلات»", "muted"); return; }
+    const pos = npos(e), now = Date.now();
+    flash(e);
+    if (lastTap && now - lastTap.t < 380 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40) {
+      clearTimeout(tapTimer); lastTap = null; qop(Object.assign({ k: "click", b: "left", n: 2 }, pos), true); return;
+    }
+    lastTap = { t: now, x: e.clientX, y: e.clientY };
+    tapTimer = setTimeout(() => { lastTap = null; qop(Object.assign({ k: "click", b: "left", n: 1 }, pos), true); }, 300);
+  }
+  LV.addEventListener("wheel", (e) => {
+    if (!liveOn || !liveCtl) return; e.preventDefault();
+    qop(Object.assign({ k: "move" }, npos(e)), false); qop({ k: "scroll", dy: Math.round(e.deltaY), dx: Math.round(e.deltaX) }, true);
+  }, { passive: false });
+
+  // ----- on-screen mouse buttons (act at the last touched point) -----
+  function mouseHint() { setMsg($("liveMsg"), 'التحكم مش شغال: اقفل البث وابدأه بوضع «تحكم كامل»', "warn"); }
+  function mAct(o) { if (!liveOn || !liveCtl) return mouseHint(); if (dragHold && o.k !== "up") { setMsg($("liveMsg"), "دوس «إفلات» الأول قبل أي زرار تاني", "muted"); return; } qop(Object.assign(o, curPos), true); LP.classList.add("on"); setTimeout(() => LP.classList.remove("on"), 60); }
+  $("mLeft").onclick = () => mAct({ k: "click", b: "left", n: 1 });
+  $("mRight").onclick = () => mAct({ k: "click", b: "right", n: 1 });
+  $("mDbl").onclick = () => mAct({ k: "click", b: "left", n: 2 });
+  $("mScrU").onclick = () => mAct({ k: "scroll", dy: -360, dx: 0 });
+  $("mScrD").onclick = () => mAct({ k: "scroll", dy: 360, dx: 0 });
+  $("mDrag").onclick = () => {
+    if (!liveOn || !liveCtl) return mouseHint();
+    dragHold = !dragHold; qop(Object.assign({ k: dragHold ? "down" : "up", b: "left" }, curPos), true);
+    $("mDrag").textContent = dragHold ? "✋ إفلات" : "سحب"; $("mDrag").classList.toggle("on", dragHold);
+  };
+
+  // ----- keyboard -----
+  const T = $("liveType"); let prevVal = "";
+  const comboWith = (k) => [...sticky, k].join("+");
+  function sendKey(k) { qop({ k: "key", c: comboWith(k) }, true); clearSticky(); }
+  function clearSticky() { sticky.clear(); for (const b of $("liveKeys").querySelectorAll("button[data-m]")) b.classList.remove("on"); }
+  $("btnKb").onclick = () => { if (!liveOn) return; T.focus(); };
+  $("btnKeys").onclick = () => $("liveKeys").classList.toggle("hide");
+  (() => {
+    const wrap = $("liveKeys");
+    const mk = (label, fn, mod) => { const b = document.createElement("button"); b.className = "ghost"; b.textContent = label; if (mod) b.dataset.m = mod; b.onclick = fn; wrap.appendChild(b); };
+    for (const [l, m] of [["Ctrl", "ctrl"], ["Alt", "alt"], ["Shift", "shift"], ["Win", "win"]]) mk(l, function () { sticky.has(m) ? sticky.delete(m) : sticky.add(m); this.classList.toggle("on", sticky.has(m)); }, m);
+    for (const [l, k] of [["Esc", "esc"], ["Tab", "tab"], ["Enter", "enter"], ["⌫", "backspace"], ["Del", "delete"], ["←", "left"], ["↑", "up"], ["↓", "down"], ["→", "right"], ["Home", "home"], ["End", "end"], ["PgUp", "pageup"], ["PgDn", "pagedown"], ["F5", "f5"], ["Space", "space"]]) mk(l, () => sendKey(k));
+    for (const [l, c] of [["Copy", "ctrl+c"], ["Paste", "ctrl+v"], ["Cut", "ctrl+x"], ["All", "ctrl+a"], ["Undo", "ctrl+z"], ["Save", "ctrl+s"], ["Alt+Tab", "alt+tab"], ["Win+D", "win+d"]]) mk(l, () => { qop({ k: "key", c }, true); clearSticky(); });
+  })();
+  T.addEventListener("keydown", (e) => {
+    if (!liveOn || !liveCtl || e.isComposing || e.keyCode === 229) return;
+    const map = { Enter: "enter", Backspace: "backspace", Delete: "delete", Tab: "tab", Escape: "esc", ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down", Home: "home", End: "end", PageUp: "pageup", PageDown: "pagedown" };
+    let k = map[e.key] || (/^F([1-9]|1[0-2])$/.test(e.key) ? e.key.toLowerCase() : null);
+    const mods = [e.ctrlKey && "ctrl", e.altKey && "alt", e.metaKey && "win"].filter(Boolean);
+    if (!k && mods.length && e.key.length === 1) k = e.key.toLowerCase();
+    if (!k) return;
+    e.preventDefault(); const c = [...sticky, ...mods, ...(e.shiftKey && k.length > 1 ? ["shift"] : []), k].join("+");
+    qop({ k: "key", c }, true); clearSticky();
+  });
+  T.addEventListener("input", () => {
+    if (!liveOn || !liveCtl) { T.value = ""; prevVal = ""; return; }
+    const v = T.value; let i = 0; while (i < v.length && i < prevVal.length && v[i] === prevVal[i]) i++;
+    const del = prevVal.length - i, add = v.slice(i);
+    for (let n = 0; n < del; n++) qop({ k: "key", c: "backspace" }, false);
+    if (add) {
+      const parts = add.split("\n");
+      parts.forEach((part, idx) => { if (part) { if (sticky.size && part.length === 1) { qop({ k: "key", c: comboWith(part.toLowerCase()) }, false); clearSticky(); } else qop({ k: "text", s: part }, false); } if (idx < parts.length - 1) qop({ k: "key", c: "enter" }, false); });
+    }
+    flushOps(); prevVal = v;
+    if (v.length > 160 || add.includes("\n")) { T.value = ""; prevVal = ""; }
+  });
+
+  // ----- stream control -----
+  async function pollFrames() {
+    if (!liveOn || liveBusy) return; liveBusy = true;
+    try {
+      const t0 = performance.now(); const rows = await ctl.liveRows(liveLast);
+      let frame = null;
+      for (const { id, m } of rows) {
+        liveLast = Math.max(liveLast, id);
+        if (m.type === "frame") { if (m.jpg) frame = m; else if (m.err) liveNote = "مفيش لقطة: " + m.err; else liveNote = ""; }
+        else if (m.type === "live_end") { stopLive("البث وقف: " + (m.reason || ""), true); return; }
+        else if (m.type === "input_error") setMsg($("liveMsg"), "الكمبيوتر رفض: " + m.error, "warn");
+      }
+      if (frame) {
+        const bin = atob(frame.jpg), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        const url = URL.createObjectURL(new Blob([u8], { type: "image/jpeg" })); LI.src = url; if (lastUrl) URL.revokeObjectURL(lastUrl); lastUrl = url;
+        try { await LI.decode(); } catch { /* ignore */ }
+        liveFrames++; liveBytes += frame.jpg.length * 0.75; liveTierW = frame.w; liveKb = frame.kb; liveNote = ""; fpsCount++;
+        const now = Date.now(); if (now - fpsT > 4000) { fps = fpsCount / ((now - fpsT) / 1000); fpsCount = 0; fpsT = now; }
+        if (liveFrames % 3 === 0) ctl.liveStat(performance.now() - t0).catch(() => {});
+        applyView();
+      }
+      liveStatus();
+    } catch (e) { liveNote = "اتصال ضعيف"; liveStatus(); }
+    finally { liveBusy = false; }
+  }
+  async function startLive() {
+    need(); const mode = $("liveMode").value; setMsg($("liveMsg"), mode === "control" ? "مستني موافقتك على شاشة الكمبيوتر (لو مفعّلة)..." : "بيبدأ...", "muted");
+    liveLast = await ctl.liveLatest();
+    const r = await ctl.liveStart({ mode, quality: $("liveQ").value });
+    if (!r) { setMsg($("liveMsg"), "الكمبيوتر مردّش (مقفول أو Paused أو مستني موافقة)", "warn"); return; }
+    if (r.type === "live_error") { setMsg($("liveMsg"), r.error, "warn"); return; }
+    liveOn = true; liveCtl = r.mode === "control"; liveFrames = 0; liveBytes = 0; liveStart = Date.now(); fpsT = Date.now(); fpsCount = 0; fps = 0; view = { s: 1, tx: 0, ty: 0 };
+    ctl.poll = 600;
+    LV.classList.remove("hide"); $("liveTools").classList.remove("hide"); if (liveCtl) $("liveMouse").classList.remove("hide"); $("btnLive").textContent = "⏹ إيقاف البث"; $("liveState").textContent = liveCtl ? " 🔴 تحكم" : " 👁 مشاهدة";
+    setMsg($("liveMsg"), r.cleanup === false ? "تنبيه: نضّف الـ relay مش متركّب، البث هيقف بعد حوالي 40MB. شغّل supabase_setup.sql الجديد." : "", "warn");
+    liveTimer = setInterval(pollFrames, 550); livePingT = setInterval(() => ctl.livePing().catch(() => {}), 10000); pollFrames();
+  }
+  async function stopLive(reason, fromPc) {
+    if (!liveOn && !fromPc) return;
+    if (liveOn && liveCtl && dragHold && !fromPc) { qop(Object.assign({ k: "up", b: "left" }, curPos), true); await sendChain.catch(() => {}); }
+    liveOn = false;
+    clearInterval(liveTimer); clearInterval(livePingT); flushOps(); ctl.poll = 1500;
+    if (!fromPc) { try { await ctl.liveStop(); } catch { /* ignore */ } }
+    $("btnLive").textContent = "▶ ابدأ البث"; $("liveState").textContent = ""; $("liveTools").classList.add("hide"); $("liveKeys").classList.add("hide"); $("liveMouse").classList.add("hide"); dragHold = false; $("mDrag").textContent = "سحب"; $("mDrag").classList.remove("on"); LP.classList.remove("stay");
+    LV.classList.add("hide"); LI.removeAttribute("src"); if (lastUrl) { URL.revokeObjectURL(lastUrl); lastUrl = null; }
+    $("liveStat").textContent = liveFrames ? `انتهى: ${liveFrames} لقطة، ${fmtMB(liveBytes)}` : "";
+    if (reason) setMsg($("liveMsg"), reason, fromPc ? "warn" : "muted");
+    T.blur(); T.value = ""; prevVal = "";
+  }
+  $("btnLive").onclick = () => guard($("btnLive"), async () => { if (liveOn) await stopLive(""); else await startLive(); });
+  $("liveQ").onchange = () => { if (liveOn) ctl.liveCfg($("liveQ").value).catch(() => {}); };
+  document.addEventListener("visibilitychange", () => { if (document.hidden && liveOn) stopLive("وقفت البث لأن الصفحة اتخفت (توفير نت وأمان)"); });
+  window.addEventListener("resize", () => liveOn && applyView());
+
+  // ----- power -----
+  async function power(op, confirmText) {
+    need(); if (confirmText && !confirm(confirmText)) return;
+    setMsg($("pwMsg"), "بيبعت...", "muted");
+    const r = await ctl.power(op, !!confirmText);
+    setMsg($("pwMsg"), r ? r.msg : "الكمبيوتر مردّش", r && r.ok ? "ok" : "warn");
+  }
+  $("pwLock").onclick = () => guard($("pwLock"), () => power("lock"));
+  $("pwSleep").onclick = () => guard($("pwSleep"), () => power("sleep", "تنيّم الكمبيوتر؟ مش هتقدر تتحكم فيه لحد ما يصحى."));
+  $("pwRestart").onclick = () => guard($("pwRestart"), () => power("restart", "تعيد تشغيل الكمبيوتر؟ هيبدأ بعد 30 ثانية."));
+  $("pwShutdown").onclick = () => guard($("pwShutdown"), () => power("shutdown", "تطفّي الكمبيوتر خالص؟ هيطفي بعد 30 ثانية ومش هتقدر تشغّله من هنا غير بـ Wake-on-LAN."));
+  $("pwCancel").onclick = () => guard($("pwCancel"), () => power("cancel"));
+  $("btnMac").onclick = () => guard($("btnMac"), async () => { const r = await ctl.info(); $("macOut").classList.remove("hide"); $("macOut").textContent = r && r.info ? "MAC: " + (r.info.mac || "غير معروف") + "\nالاسم: " + r.info.hostname : "مفيش رد"; });
+
+    // ----- Study / Delivery (multi-agent) -----
+  async function ag(plan) {
+    need(); const r = await ctl.agent(plan);
+    if (!r) throw new Error("الكمبيوتر مردّش (أوفلاين أو مستني موافقتك على الشاشة)");
+    return r;
+  }
+  function stRow(x) {
+    const d = document.createElement("div"); d.className = "row";
+    const s = document.createElement("span"); s.textContent = (x.done ? "✔ " : "") + x.title + (x.course ? " · " + x.course : "") + (x.due_txt ? " · " + x.due_txt : ""); s.style.flex = "1";
+    const ok = document.createElement("button"); ok.textContent = "تم"; ok.onclick = () => guard(ok, async () => { await ag([{ a: "study", do: "done", id: x.id }]); await loadStudy(); });
+    const rm = document.createElement("button"); rm.textContent = "🗑"; rm.onclick = () => { if (confirm("تمسح الميعاد ده؟")) guard(rm, async () => { await ag([{ a: "study", do: "remove", id: x.id }]); await loadStudy(); }); };
+    d.append(s, ok, rm); return d;
+  }
+  async function showStudy(step) {
+    const r = await ag([step]); const L = $("stList"); L.textContent = "";
+    if (!r.ok) { setMsg($("stMsg"), r.msg || "فشل", "warn"); return; }
+    const items = (r.results && r.results[0] && r.results[0].items) || [];
+    if (!items.length) { setMsg($("stMsg"), "مفيش مواعيد", "muted"); return; }
+    setMsg($("stMsg"), items.length + " عنصر", "ok"); items.forEach((x) => L.appendChild(stRow(x)));
+  }
+  async function loadStudy() { setMsg($("stMsg"), "بيحمّل...", "muted"); await showStudy({ a: "study", do: "list" }); }
+  $("btnStudy").onclick = () => guard($("btnStudy"), loadStudy);
+  $("btnDue").onclick = () => guard($("btnDue"), () => showStudy({ a: "study", do: "due", hours: 48 }));
+  $("btnStAdd").onclick = () => guard($("btnStAdd"), async () => {
+    const title = $("stTitle").value.trim(), due = $("stDue").value.trim(); if (!title) return setMsg($("stMsg"), "اكتب العنوان", "warn");
+    const r = await ag([{ a: "study", do: "add", title, due }]);
+    if (!r.ok) return setMsg($("stMsg"), r.msg || "فشل", "warn");
+    $("stTitle").value = ""; $("stDue").value = ""; await loadStudy();
+  });
+  $("btnDlCheck").onclick = () => guard($("btnDlCheck"), async () => {
+    const name = $("dlName").value.trim(); if (!name) return setMsg($("dlMsg"), "اكتب اسم المشروع", "warn");
+    const r = await ag([{ a: "delivery", do: "check", name, rules: $("dlRules").value.trim() || "default" }]);
+    const x = r.results && r.results[r.results.length - 1]; if (!x) return setMsg($("dlMsg"), r.msg || "فشل", "warn");
+    setMsg($("dlMsg"), x.ok ? "✅ كل القواعد تمام (" + (x.files || []).length + " ملف)" : "❌ " + (x.problems || [x.msg]).join(" | "), x.ok ? "ok" : "warn");
+  });
+
+
+  // ---------- more ----------
+  $("btnInfo").onclick = () => guard($("btnInfo"), async () => { const r = await ctl.info(); $("moreOut").textContent = r ? JSON.stringify(r.info, null, 1) : "مفيش رد"; });
+  $("btnPing").onclick = () => guard($("btnPing"), async () => { const t = Date.now(); const r = await ctl.ping(); $("moreOut").textContent = r ? `pong ${(Date.now() - t) / 1000}s` : "مفيش رد"; });
+  $("btnStop").onclick = () => guard($("btnStop"), async () => { const r = await ctl.stop(); $("moreOut").textContent = r ? "تم الإيقاف. الكمبيوتر دلوقتي Paused لحد ما تدوس Resume عنده." : "مفيش رد"; refreshPresence(); });
+  $("btnUnpair").onclick = async () => {
+    if (!confirm("تفصل الكمبيوتر ده من الموبايل؟")) return;
+    store.pcs.splice(store.cur, 1); store.cur = 0;
+    if (!store.pcs.length) { localStorage.removeItem(KEY); location.reload(); return; }
+    dev = store.pcs[0]; await doSave(); startMain();
+  };
+  $("btnPinChange").onclick = () => show("vPin");
+  $("btnSignOut").onclick = () => { AAI.AUTH.clear(); location.reload(); };
+
+  // ---------- pairing ----------
+  $("btnPair").onclick = () => guard($("btnPair"), async () => {
+    const txt = $("pairIn").value; setMsg($("pairMsg"), "بيبعت طلب الربط...", "muted");
+    const ua = /Android|iPhone|iPad/.exec(navigator.userAgent); const name = "phone: " + (ua ? ua[0] : "browser");
+    try {
+      const nd = await AAI.pair(txt, name, { onSas: (s) => { $("sas").textContent = s; $("sasBox").classList.remove("hide"); setMsg($("pairMsg"), "مستني Allow من الكمبيوتر...", "muted"); } });
+      $("pairIn").value = "";
+      if (adding) {                       // extra PC: keep the PIN setup that already exists
+        adding = false; $("btnPairBack").classList.add("hide");
+        store.pcs.push(nd); store.cur = store.pcs.length - 1; dev = nd; await doSave(); startMain(); return;
+      }
+      store = { pcs: [nd], cur: 0 }; dev = nd; show("vPin"); await doSave();
+    } catch (e) { setMsg($("pairMsg"), e.message, "badc"); $("sasBox").classList.add("hide"); }
+  });
+  async function afterPin() { await doSave(); startMain(); }
+  $("btnPinSkip").onclick = () => { pinKey = null; afterPin(); };
+  $("btnPinSet").onclick = async () => {
+    const a = $("pin1").value, b = $("pin2").value;
+    if (a.length < 6) return setMsg($("pinMsg"), "الـ PIN لازم 6 أرقام/حروف على الأقل");
+    if (a !== b) return setMsg($("pinMsg"), "الـ PIN مش متطابق");
+    pinSalt = crypto.getRandomValues(new Uint8Array(16)); pinKey = await pinDerive(a, pinSalt); $("pin1").value = $("pin2").value = ""; afterPin();
+  };
+  $("btnUnlock").onclick = async () => {
+    const s = stored(); if (!s || !s.enc) return;
+    try {
+      const salt = AAI.unb64u(s.salt), key = await pinDerive($("pinIn").value, salt);
+      const pt = await subtle.decrypt({ name: "AES-GCM", iv: AAI.unb64u(s.iv) }, key, AAI.unb64u(s.ct));
+      store = norm(JSON.parse(td.decode(pt))); dev = store.pcs[store.cur] || store.pcs[0]; pinKey = key; pinSalt = salt; $("pinIn").value = ""; startMain();
+    } catch { setMsg($("lockMsg"), "PIN غلط", "badc"); }
+  };
+  $("btnWipe").onclick = () => { if (confirm("تمسح كل الربط من الموبايل؟")) { localStorage.removeItem(KEY); location.reload(); } };
+
+  // QR scan (only where the browser supports BarcodeDetector)
+  if ("BarcodeDetector" in window && navigator.mediaDevices) {
+    $("btnScan").classList.remove("hide");
+    $("btnScan").onclick = async () => {
+      try {
+        const det = new BarcodeDetector({ formats: ["qr_code"] });
+        const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        const v = $("vid"); v.srcObject = st; v.classList.remove("hide"); await v.play();
+        const t = setInterval(async () => {
+          try { const r = await det.detect(v); if (r.length && r[0].rawValue.startsWith("AAI1.")) { $("pairIn").value = r[0].rawValue; clearInterval(t); st.getTracks().forEach((x) => x.stop()); v.classList.add("hide"); } } catch {}
+        }, 400);
+      } catch (e) { setMsg($("pairMsg"), "الكاميرا مش متاحة: " + e.message, "warn"); }
+    };
+  }
+
+  // ---------- boot ----------
+  if (!(crypto && crypto.subtle && crypto.subtle.generateKey)) { $("status").textContent = "المتصفح لازم يكون HTTPS."; }
+  $("btnSignIn").onclick = () => guard($("btnSignIn"), async () => {
+    setMsg($("authMsg"), "بيدخّل...", "muted");
+    try {
+      const d = await AAI.AUTH.req("token?grant_type=password", { email: $("authEmail").value.trim(), password: $("authPw").value });
+      if (!AAI.AUTH.set(d)) throw new Error("رد غير متوقع من السيرفر");
+    } catch (e) { setMsg($("authMsg"), "تسجيل الدخول فشل: " + (e.message || e), "warn"); return; }
+    await bootMain();
+  });
+  $("btnSignUp").onclick = () => guard($("btnSignUp"), async () => {
+    setMsg($("authMsg"), "بينشئ الحساب...", "muted");
+    const d = await AAI.AUTH.req("signup", { email: $("authEmail").value.trim(), password: $("authPw").value });
+    if (AAI.AUTH.set(d)) { await bootMain(); return; }
+    setMsg($("authMsg"), "تم إنشاء الحساب ✅ افتح بريدك وفعّل الحساب من اللينك، وبعدين ارجع سجّل دخول.", "muted");
+  });
+
+  async function bootMain() {
+    $("btnSignOut").classList.toggle("hide", !AAI.AUTH.on());
+    const s = stored();
+    if (s && s.enc) show("vLock");
+    else if (s && s.data) { store = norm(s.data); dev = store.pcs[store.cur] || store.pcs[0]; startMain(); }
+    else show("vPair");
+  }
+  (async () => {
+    if (AAI.AUTH.on() && !(await AAI.AUTH.ensure())) { show("vAuth"); return; }
+    await bootMain();
+  })();
+})();
+
+</script>
+</body>
+</html>

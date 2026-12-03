@@ -10,6 +10,7 @@ create table if not exists public.relay_messages (
 );
 
 create index if not exists relay_messages_channel_id on public.relay_messages (channel, id);
+create index if not exists relay_messages_created_at on public.relay_messages (created_at);  -- speeds up the purge deletes
 
 alter table public.relay_messages enable row level security;
 
@@ -27,3 +28,16 @@ language sql security definer set search_path = public as $$
 $$;
 revoke all on function public.relay_purge() from public;
 grant execute on function public.relay_purge() to anon;
+
+-- Live screen (v3.4): frames are deleted after 40 seconds so the free database does not fill up. Safe to run twice.
+create or replace function public.relay_purge_live() returns void
+language sql security definer set search_path = public as $$
+  delete from public.relay_messages where channel like 's-%v' and created_at < now() - interval '40 seconds';
+$$;
+revoke all on function public.relay_purge_live() from public;
+grant execute on function public.relay_purge_live() to anon;
+
+-- OPTIONAL (recommended if the project supports pg_cron): server-side cleanup so old rows are purged
+-- even while every PC is offline. Uncomment and run once:
+-- select cron.schedule('relay-purge', '*/10 * * * *', $$select public.relay_purge()$$);
+-- select cron.schedule('relay-purge-live', '* * * * *', $$select public.relay_purge_live()$$);
